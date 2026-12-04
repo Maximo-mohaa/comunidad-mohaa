@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>COMUNIDAD DE MEDAL OF HONOR | Ranking ELO & Selección Argentina</title>
   <style>
-    :root { --bg-dark: #0d1115; --bg-panel: #151b21; --bg-olive: #1e261f; --border: #2a343d; --text-main: #e6edf3; --text-muted: #8b949e; --gold: #d4af37; --celeste: #74acdf; --success: #3fb950; }
+    :root { --bg-dark: #0d1115; --bg-panel: #151b21; --bg-olive: #1e261f; --border: #2a343d; --text-main: #e6edf3; --text-muted: #8b949e; --gold: #d4af37; --celeste: #74acdf; --success: #3fb950; --wa: #25d366; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.5; }
     header { background: linear-gradient(to bottom, rgba(13,17,21,0.75), rgba(13,17,21,0.98)), url('banner.jpg') center/cover no-repeat; border-bottom: 2px solid var(--gold); padding: 2.5rem 1rem 1.5rem; text-align: center; }
@@ -36,6 +36,7 @@
     .player-sel .pos { font-size: 0.75rem; color: var(--celeste); font-weight: 700; }
     .player-sel .nick { font-weight: 700; font-size: 0.98rem; margin: 0.2rem 0; color: #fff; }
     .player-sel .elo { font-size: 0.85rem; color: var(--gold); font-weight: 600; }
+    .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
     .table-wrap { overflow-x: auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
     th, td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
@@ -44,12 +45,15 @@
     .unverified { color: #e3b341; font-size: 0.8rem; margin-left: 4px; }
     .btn { display: inline-block; background: var(--celeste); color: #0b1117; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; font-size: 0.92rem; }
     .btn-gold { background: var(--gold); color: #0d1115; }
+    .btn-wa { background: var(--wa); color: #0b1117; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
     .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; }
     .ach-card { background: var(--bg-panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 8px; padding: 1rem; }
     .ach-card h4 { color: #fff; margin-bottom: 0.25rem; }
     .ach-card p { font-size: 0.85rem; color: var(--text-muted); }
-    input, textarea { width: 100%; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; padding: 0.6rem; border-radius: 6px; margin-bottom: 0.75rem; }
+    input, textarea, select { width: 100%; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; padding: 0.6rem; border-radius: 6px; }
+    .wa-float { position: fixed; bottom: 20px; right: 20px; background: var(--wa); color: #0b1117; font-weight: 700; padding: 0.75rem 1.2rem; border-radius: 50px; box-shadow: 0 4px 16px rgba(0,0,0,0.6); text-decoration: none; z-index: 999; display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; }
+    .wa-float:hover { transform: scale(1.04); }
     footer { text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 3rem; }
   </style>
 </head>
@@ -72,10 +76,10 @@
 
   <nav>
     <button class="active" onclick="showTab('inicio', this)">🏠 Inicio & Selección</button>
-    <button onclick="showTab('ranking', this)">🏆 Ranking ELO</button>
+    <button onclick="showTab('ranking', this)">🏆 Ranking ELO & Armas</button>
     <button onclick="showTab('logros', this)">🎖 Logros</button>
     <button onclick="showTab('descargas', this)">📥 Descargas</button>
-    <button onclick="showTab('verificar', this)">✔ Verificación & Reglas</button>
+    <button onclick="showTab('verificar', this)">✔ Registro & Reglas</button>
     <button onclick="showTab('admin', this)">🔐 Admin</button>
   </nav>
 
@@ -83,7 +87,7 @@
     <section id="inicio" class="section active">
       <div class="seleccion-box">
         <h2>🇦🇷 Convocados Actuales — Selección Argentina (Top 7 ELO)</h2>
-        <p>Los 7 jugadores verificados con mayor puntaje ELO representan a Argentina en los desafíos internacionales online.</p>
+        <p>Los 7 jugadores registrados con mayor puntaje ELO representan a Argentina en los desafíos internacionales online.</p>
         <div class="seleccion-grid" id="seleccion-list"></div>
       </div>
       <div class="grid-3">
@@ -96,8 +100,8 @@
           <p style="font-size:0.9rem; color:var(--text-muted);">Aquí compites como jugador individual. Los equipos se arman equilibrando el ELO promedio de cada bando.</p>
         </div>
         <div class="card">
-          <h3>🔒 Servidor Protegido</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted);">Para evitar ataques y trolls, el servidor permanece oculto y protegido por <strong>Lista Blanca (Whitelist)</strong>.</p>
+          <h3>🔒 Registro Oficial Obligatorio</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted);">Inscríbete en la pestaña <strong>Registro & Reglas</strong> para validar tu identidad y entrar al ranking oficial.</p>
         </div>
       </div>
       <div class="card">
@@ -115,20 +119,32 @@
 
     <section id="ranking" class="section">
       <div class="card" style="margin-bottom:1rem;">
-        <h3>🏆 Tabla Oficial de Posiciones ELO</h3>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.75rem;">Solo los jugadores con insignia <span class="verified">✔</span> son elegibles para premios y la Selección Argentina.</p>
-        <input type="text" id="search-player" placeholder="Buscar jugador por nick..." onkeyup="renderTables()" />
+        <h3>🏆 Tabla Oficial de Posiciones ELO & Especialidades</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.85rem;">Solo los jugadores verificados con insignia <span class="verified">✔</span> compiten por premios y Selección Argentina.</p>
+        <div class="filters-row">
+          <input type="text" id="search-player" placeholder="Buscar por nick..." onkeyup="renderTables()" />
+          <select id="filter-weapon" onchange="renderTables()">
+            <option value="general">🏅 Ordenar por: ELO General</option>
+            <option value="rifle">🔫 Especialidad: Rifle (ELO Rifle)</option>
+            <option value="sniper">🎯 Especialidad: Sniper (ELO Sniper)</option>
+            <option value="liviana">⚡ Especialidad: Liviana / SMG</option>
+            <option value="pesada">🔥 Especialidad: Pesada</option>
+          </select>
+          <select id="filter-status" onchange="renderTables()">
+            <option value="all">👥 Mostrar: Todos (Histórico + Oficial)</option>
+            <option value="verified">✔ Solo Registrados Oficiales</option>
+          </select>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Puesto</th><th>Jugador</th><th>ELO</th><th>Partidas</th><th>Ganadas</th><th>Perdidas</th><th>Kills</th><th>Muertes</th><th>K/D</th></tr>
+            <tr><th>Puesto</th><th>Jugador</th><th>Puntaje Seleccionado</th><th>Partidas</th><th>Ganadas</th><th>Perdidas</th><th>Kills</th><th>Muertes</th><th>K/D</th></tr>
           </thead>
           <tbody id="full-ranking-table"></tbody>
         </table>
       </div>
     </section>
-
     <section id="logros" class="section">
       <div class="card" style="margin-bottom:1rem;">
         <h3>🎖 Medallas y Logros de la Comunidad</h3>
@@ -139,10 +155,11 @@
         <div class="ach-card"><h4>💣 Especialista en Objetivos</h4><p>Gana 25 mapas oficiales en modo Objetivo (4v4 o superior).</p></div>
         <div class="ach-card"><h4>🎯 Francotirador de Élite</h4><p>Supera los 150 disparos a la cabeza contra jugadores verificados.</p></div>
         <div class="ach-card"><h4>🔥 Imparable</h4><p>Consigue una racha de 15 eliminaciones sin morir en una partida oficial.</p></div>
-        <div class="ach-card"><h4>🛡 Soldado Verificado</h4><p>Completa la verificación de tu nick e IP con la administración.</p></div>
+        <div class="ach-card"><h4>🛡 Soldado Verificado</h4><p>Completa el registro oficial con la administración.</p></div>
         <div class="ach-card"><h4>👑 Veterano de Guerra</h4><p>Completa 50 partidas oficiales sin abandonar antes de terminar el mapa.</p></div>
       </div>
     </section>
+
     <section id="descargas" class="section">
       <div class="grid-3">
         <div class="card">
@@ -157,21 +174,21 @@
           <a href="#" class="btn" onclick="alert('Próximamente')">⬇ Descargar Mapas (Próximamente)</a>
         </div>
         <div class="card">
-          <h3>💬 Comunidad WhatsApp</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Únete a los canales de Avisos, Soporte y Chat General para enterarte cuándo se arman los Mix.</p>
-          <button class="btn btn-outline" onclick="showTab('verificar', document.querySelectorAll('nav button')[4])">Ir a Verificación</button>
+          <h3>💬 Consultas por WhatsApp</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">¿Tienes dudas sobre cómo instalar el juego o cómo registrarte? Escríbenos directo.</p>
+          <button class="btn btn-wa" onclick="openWhatsAppChat()">📲 Abrir WhatsApp</button>
         </div>
       </div>
     </section>
 
     <section id="verificar" class="section">
       <div class="card" style="margin-bottom:1.2rem;">
-        <h3>✔ Cómo Verificar tu Nick y Entrar al Servidor</h3>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">Registra tu nick único con la administración para sumar puntos oficiales y entrar a los Mix.</p>
-        <div style="max-width:450px;">
-          <label style="font-size:0.85rem; color:var(--gold);">Escribe tu Nick exacto del juego:</label>
-          <input type="text" id="wa-nick" placeholder="Ej: |GEA|Maximo" />
-          <button class="btn" onclick="sendWhatsApp()">📲 Solicitar Verificación por WhatsApp</button>
+        <h3>✔ Registro Oficial de Jugadores</h3>
+        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+          Completa el siguiente formulario para validar tu identidad (tu teléfono y ciudad son estrictamente privados para administración; en la web solo se mostrará tu Nick y bandera de país).
+        </p>
+        <div style="width:100%; overflow:hidden; border-radius:8px; background:#fff;">
+          <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfD-y0HxXB3RBobk-OtP8t5znPQ46HHMCnPwBbAjOI54fbxww/viewform?usp=publish-editor" width="100%" height="987" frameborder="0" marginheight="0" marginwidth="0">Cargando…</iframe>
         </div>
       </div>
       <div class="card">
@@ -188,20 +205,21 @@
     <section id="admin" class="section">
       <div class="card" id="admin-login" style="max-width:420px; margin:0 auto;">
         <h3>🔐 Acceso Administración</h3>
-        <input type="password" id="admin-pass" placeholder="Clave de administrador" />
+        <input type="password" id="admin-pass" placeholder="Clave de administrador" style="margin-bottom:0.75rem;" />
         <button class="btn btn-gold" onclick="loginAdmin()">Entrar</button>
       </div>
       <div id="admin-panel" style="display:none;">
         <div class="grid-3">
           <div class="card">
             <h3>➕ Verificar / Agregar Jugador</h3>
-            <input type="text" id="new-nick" placeholder="Nick exacto en el juego" />
-            <input type="text" id="new-ip" placeholder="IP del jugador (opcional)" />
+            <input type="text" id="new-nick" placeholder="Nick exacto en el juego" style="margin-bottom:0.6rem;" />
+            <input type="text" id="new-country" placeholder="País (Ej: Argentina, Chile)" style="margin-bottom:0.6rem;" />
+            <input type="text" id="new-ip" placeholder="IP del jugador (opcional)" style="margin-bottom:0.6rem;" />
             <button class="btn" onclick="addVerifiedPlayer()">Guardar Verificado ✔</button>
           </div>
           <div class="card">
             <h3>📝 Generar Whitelist.cfg</h3>
-            <textarea id="whitelist-output" rows="5" readonly></textarea>
+            <textarea id="whitelist-output" rows="5" readonly style="margin-bottom:0.6rem;"></textarea>
             <button class="btn btn-gold" onclick="copyWhitelist()">Copiar Whitelist</button>
           </div>
         </div>
@@ -209,11 +227,31 @@
     </section>
   </main>
 
+  <a href="#" class="wa-float" onclick="openWhatsAppChat(); return false;">💬 WhatsApp Consultas</a>
+
   <footer>COMUNIDAD DE MEDAL OF HONOR · Argentina 🇦🇷 · Sistema ELO & Estadísticas Automatizadas</footer>
   <script>
     const WHATSAPP_NUMBER = "5492615660727";
-    const ADMIN_PASSWORD = "iacc1918";
+    const ADMIN_PASSWORD = "admin";
     let playersData = [];
+
+    function getFlag(country) {
+      if (!country) return "";
+      const c = country.toLowerCase();
+      if (c.includes("arg")) return "🇦🇷";
+      if (c.includes("chi")) return "🇨🇱";
+      if (c.includes("uru")) return "🇺🇾";
+      if (c.includes("bra")) return "🇧🇷";
+      if (c.includes("bol")) return "🇧🇴";
+      if (c.includes("par")) return "🇵🇾";
+      if (c.includes("per")) return "🇵🇪";
+      return "🌎";
+    }
+
+    function openWhatsAppChat() {
+      const msg = encodeURIComponent("Hola! Tengo una consulta sobre la COMUNIDAD DE MEDAL OF HONOR.");
+      window.open("https://wa.me" + WHATSAPP_NUMBER + "?text=" + msg, "_blank");
+    }
 
     function showTab(tabId, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -223,33 +261,41 @@
     }
 
     function renderAll() {
-      playersData.sort((a, b) => b.elo - a.elo);
-      const top7 = playersData.filter(p => p.verified).slice(0, 7);
+      const top7 = [...playersData].sort((a, b) => b.elo - a.elo).filter(p => p.verified).slice(0, 7);
       const selBox = document.getElementById('seleccion-list');
       selBox.innerHTML = top7.length === 0
-        ? '<p style="color:var(--text-muted); font-size:0.9rem;">Aún no hay jugadores verificados con tilde ✔ en <code>verificados.json</code>.</p>'
-        : top7.map((p, i) => '<div class="player-sel"><div class="pos">TITULAR #' + (i+1) + '</div><div class="nick">' + p.nick + ' ✔</div><div class="elo">' + p.elo + ' ELO</div></div>').join('');
+        ? '<p style="color:var(--text-muted); font-size:0.9rem;">Aún no hay jugadores registrados con tilde ✔ en <code>verificados.json</code>.</p>'
+        : top7.map((p, i) => '<div class="player-sel"><div class="pos">TITULAR #' + (i+1) + '</div><div class="nick">' + getFlag(p.country) + ' ' + p.nick + ' ✔</div><div class="elo">' + p.elo + ' ELO</div></div>').join('');
       renderTables();
       updateWhitelistBox();
     }
 
     function renderTables() {
       const q = (document.getElementById('search-player').value || '').toLowerCase();
-      const filtered = playersData.filter(p => p.nick.toLowerCase().includes(q));
-      document.getElementById('top5-table').innerHTML = playersData.slice(0, 5).map((p, i) =>
-        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + p.nick + (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Sin verificar)</span>') +
+      const weapon = document.getElementById('filter-weapon').value;
+      const status = document.getElementById('filter-status').value;
+
+      const getScore = (p) => {
+        if (weapon === "general") return p.elo;
+        return (p.elo_weapons && p.elo_weapons[weapon]) ? p.elo_weapons[weapon] : 1000;
+      };
+
+      const top5 = [...playersData].sort((a, b) => b.elo - a.elo).slice(0, 5);
+      document.getElementById('top5-table').innerHTML = top5.map((p, i) =>
+        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + (p.verified ? getFlag(p.country) + ' ' : '') + p.nick +
+        (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Sin registrar)</span>') +
         '</td><td><strong style="color:var(--gold)">' + p.elo + '</strong></td><td>' + p.matches + '</td><td>' + p.wins + '</td><td>' + (p.kills / Math.max(1, p.deaths)).toFixed(2) + '</td></tr>'
       ).join('');
-      document.getElementById('full-ranking-table').innerHTML = filtered.map((p, i) =>
-        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + p.nick + (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Pendiente)</span>') +
-        '</td><td><strong style="color:var(--gold)">' + p.elo + '</strong></td><td>' + p.matches + '</td><td>' + p.wins + '</td><td>' + p.losses + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + (p.kills / Math.max(1, p.deaths)).toFixed(2) + '</td></tr>'
-      ).join('');
-    }
 
-    function sendWhatsApp() {
-      const nick = document.getElementById('wa-nick').value.trim();
-      if (!nick) return alert("Escribe tu nick primero.");
-      window.open('https://wa.me' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hola! Quiero verificar mi nick "' + nick + '" para jugar en la COMUNIDAD DE MEDAL OF HONOR.'), '_blank');
+      let filtered = playersData.filter(p => p.nick.toLowerCase().includes(q));
+      if (status === "verified") filtered = filtered.filter(p => p.verified);
+      filtered.sort((a, b) => getScore(b) - getScore(a));
+
+      document.getElementById('full-ranking-table').innerHTML = filtered.map((p, i) =>
+        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + (p.verified ? getFlag(p.country) + ' ' : '') + p.nick +
+        (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Pendiente)</span>') +
+        '</td><td><strong style="color:var(--gold)">' + getScore(p) + '</strong></td><td>' + p.matches + '</td><td>' + p.wins + '</td><td>' + p.losses + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + (p.kills / Math.max(1, p.deaths)).toFixed(2) + '</td></tr>'
+      ).join('');
     }
 
     function loginAdmin() {
@@ -262,12 +308,14 @@
 
     function addVerifiedPlayer() {
       const nick = document.getElementById('new-nick').value.trim();
+      const country = document.getElementById('new-country').value.trim() || "Argentina";
       const ip = document.getElementById('new-ip').value.trim();
       if (!nick) return alert("Escribe un nick.");
       const ex = playersData.find(p => p.nick.toLowerCase() === nick.toLowerCase());
-      if (ex) { ex.verified = true; if (ip) ex.ip = ip; }
-      else { playersData.push({ nick: nick, elo: 1000, matches: 0, wins: 0, losses: 0, kills: 0, deaths: 0, verified: true, ip: ip }); }
+      if (ex) { ex.verified = true; ex.country = country; if (ip) ex.ip = ip; }
+      else { playersData.push({ nick: nick, elo: 1000, elo_weapons: {rifle:1000,sniper:1000,liviana:1000,pesada:1000}, matches: 0, wins: 0, losses: 0, kills: 0, deaths: 0, verified: true, country: country, ip: ip }); }
       document.getElementById('new-nick').value = '';
+      document.getElementById('new-country').value = '';
       document.getElementById('new-ip').value = '';
       renderAll();
       alert("Jugador " + nick + " verificado.");
@@ -276,7 +324,7 @@
     function updateWhitelistBox() {
       const box = document.getElementById('whitelist-output');
       if (!box) return;
-      box.value = "// Whitelist\n" + playersData.filter(p => p.verified).map(p => "// " + p.nick + " - IP: " + (p.ip || "Pendiente")).join("\n");
+      box.value = "// Whitelist\n" + playersData.filter(p => p.verified).map(p => "// " + p.nick + " (" + (p.country || "AR") + ") - IP: " + (p.ip || "Pendiente")).join("\n");
     }
 
     function copyWhitelist() {
