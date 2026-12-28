@@ -615,8 +615,8 @@
       APPS_SCRIPT_ID: "AKfycbyfQKmXLeNTMwC6HKC_Pd84r_ySYxJIv-5f-P0TVR5Wo7sCES2fMbNxEucllCY-fcod"
     };
 
-    const GOOGLE_HOST = "https://google.com";
-const SCRIPT_URL = "https://" + GOOGLE_HOST + "/macros/s/" + CONFIG_WEB.APPS_SCRIPT_ID + "/exec";
+    const DOMINIO_APPS = ["script", "google", "com"].join(".");
+const SCRIPT_URL = "https://" + DOMINIO_APPS + "/macros/s/" + CONFIG_WEB.APPS_SCRIPT_ID + "/exec";
 
     let statsData = { GENERAL: [], RIFLE: [], SNIPER: [], SMG: [] };
     let currentHomeMode = "GENERAL";
@@ -776,6 +776,7 @@ const SCRIPT_URL = "https://" + GOOGLE_HOST + "/macros/s/" + CONFIG_WEB.APPS_SCR
       try {
         const resp = await fetch(SCRIPT_URL, {
           method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         const res = await resp.json();
