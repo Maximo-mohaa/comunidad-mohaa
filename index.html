@@ -1,352 +1,805 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>COMUNIDAD DE MEDAL OF HONOR | Ranking ELO & Selección Argentina</title>
-  <style>
-    :root { --bg-dark: #0d1115; --bg-panel: #151b21; --bg-olive: #1e261f; --border: #2a343d; --text-main: #e6edf3; --text-muted: #8b949e; --gold: #d4af37; --celeste: #74acdf; --success: #3fb950; --wa: #25d366; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.5; }
-    header { background: linear-gradient(to bottom, rgba(13,17,21,0.75), rgba(13,17,21,0.98)), url('banner.jpg') center/cover no-repeat; border-bottom: 2px solid var(--gold); padding: 2.5rem 1rem 1.5rem; text-align: center; }
-    .escudo-wrap { width: 185px; height: 185px; margin: 0 auto 1rem; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,0.95); }
-    .escudo-wrap img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.24); }
-    .badge-ar { display: inline-block; background: rgba(116, 172, 223, 0.15); border: 1px solid var(--celeste); color: var(--celeste); padding: 0.25rem 0.85rem; border-radius: 20px; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase; }
-    header h1 { font-size: 2.2rem; letter-spacing: 1.5px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
-    header h1 span { color: var(--gold); }
-    header p { color: var(--text-muted); max-width: 680px; margin: 0.5rem auto 1.25rem; font-size: 0.98rem; }
-    .server-bar { display: inline-flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; background: var(--bg-panel); border: 1px solid var(--border); padding: 0.6rem 1.2rem; border-radius: 8px; font-size: 0.9rem; }
-    .server-bar span strong { color: var(--gold); }
-    .status-dot { display: inline-block; width: 9px; height: 9px; background: var(--success); border-radius: 50%; margin-right: 5px; }
-    nav { background: var(--bg-panel); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; padding: 0.6rem; position: sticky; top: 0; z-index: 100; }
-    nav button { background: transparent; border: 1px solid transparent; color: var(--text-muted); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
-    nav button:hover { color: #fff; background: rgba(255,255,255,0.05); }
-    nav button.active { background: var(--bg-olive); color: var(--gold); border-color: var(--gold); }
-    main { max-width: 1120px; margin: 1.8rem auto; padding: 0 1rem; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
-    .card h3 { font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--gold); }
-    .seleccion-box { background: linear-gradient(135deg, #131c26 0%, #162638 100%); border: 1px solid var(--celeste); border-radius: 10px; padding: 1.4rem; margin-bottom: 1.5rem; }
-    .seleccion-box h2 { color: var(--celeste); font-size: 1.3rem; margin-bottom: 0.3rem; }
-    .seleccion-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
-    .seleccion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
-    .player-sel { background: rgba(13, 17, 21, 0.75); border: 1px solid rgba(116, 172, 223, 0.35); border-radius: 8px; padding: 0.75rem; text-align: center; }
-    .player-sel .pos { font-size: 0.75rem; color: var(--celeste); font-weight: 700; }
-    .player-sel .nick { font-weight: 700; font-size: 0.98rem; margin: 0.2rem 0; color: #fff; }
-    .player-sel .elo { font-size: 0.85rem; color: var(--gold); font-weight: 600; }
-    .filters-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
-    .table-wrap { overflow-x: auto; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
-    th, td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
-    th { background: var(--bg-olive); color: var(--gold); font-weight: 700; text-transform: uppercase; font-size: 0.8rem; }
-    .verified { color: var(--celeste); font-weight: bold; margin-left: 4px; }
-    .unverified { color: #e3b341; font-size: 0.8rem; margin-left: 4px; }
-    .btn { display: inline-block; background: var(--celeste); color: #0b1117; font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 6px; text-decoration: none; border: none; cursor: pointer; font-size: 0.92rem; }
-    .btn-gold { background: var(--gold); color: #0d1115; }
-    .btn-wa { background: var(--wa); color: #0b1117; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-    .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; }
-    .ach-card { background: var(--bg-panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 8px; padding: 1rem; }
-    .ach-card h4 { color: #fff; margin-bottom: 0.25rem; }
-    .ach-card p { font-size: 0.85rem; color: var(--text-muted); }
-    input, textarea, select { width: 100%; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; padding: 0.6rem; border-radius: 6px; }
-    .wa-float { position: fixed; bottom: 20px; right: 20px; background: var(--wa); color: #0b1117; font-weight: 700; padding: 0.75rem 1.2rem; border-radius: 50px; box-shadow: 0 4px 16px rgba(0,0,0,0.6); text-decoration: none; z-index: 999; display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; }
-    .wa-float:hover { transform: scale(1.04); }
-    footer { text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 3rem; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEDAL ARGENTINA | Comunidad Oficial de Medal of Honor</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="escudo-wrap">
-      <img src="escudo.png" alt="Escudo Comunidad Argentina Medal of Honor" />
+
+  <!-- BARRA SUPERIOR FIJA -->
+  <header class="navbar">
+    <div class="brand" onclick="irSeccion('inicio')">
+      <img src="escudo.png" alt="Escudo Medal Argentina">
+      <div class="brand-txt">
+        <strong>MEDAL</strong>
+        <span>ARGENTINA</span>
+      </div>
     </div>
-    <div class="badge-ar">🇦🇷 Escena Oficial Argentina · MOHAA Breakthrough</div>
-    <h1>COMUNIDAD DE <span>MEDAL OF HONOR</span></h1>
-    <p>Liga competitiva por sistema ELO Modo Objetivo, Mix sin banderas, Salón de la Fama y clasificación para torneos.</p>
-    <div class="server-bar">
-      <span><i class="status-dot"></i>Servidor Privado: <strong>IP por Whitelist</strong></span>
-      <span>|</span>
-      <span>Modo Oficial: <strong>Objetivo (Mín. 4v4 - Máx. 16v16)</strong></span>
-      <span>|</span>
-      <span id="last-update">Actualizado: <strong>Cargando...</strong></span>
+
+    <nav class="nav-links" id="navLinks">
+      <button class="active" data-sec="inicio" onclick="irSeccion('inicio')">Inicio</button>
+      <button data-sec="jugar" onclick="irSeccion('jugar')">Jugar</button>
+      <button data-sec="rankings" onclick="irSeccion('rankings')">Rankings</button>
+      <button data-sec="temporada" onclick="irSeccion('temporada')">Temporada 2027</button>
+      <button data-sec="noticias" onclick="irSeccion('noticias')">Noticias</button>
+      <button data-sec="comunidad" onclick="irSeccion('comunidad')">Comunidad</button>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="#discord" id="navDiscordLink" target="_blank" class="btn-nav-discord">
+        Discord <span id="navDiscordCount" style="background:rgba(0,0,0,0.35);padding:1px 6px;border-radius:10px;font-size:0.75rem;">●</span>
+      </a>
+      <button class="btn-nav-key" onclick="irSeccion('registro')">INGRESAR / KEY</button>
     </div>
   </header>
 
-  <nav>
-    <button class="active" onclick="showTab('inicio', this)">🏠 Inicio & Selección</button>
-    <button onclick="showTab('ranking', this)">🏆 Ranking ELO & Armas</button>
-    <button onclick="showTab('logros', this)">🎖 Logros</button>
-    <button onclick="showTab('descargas', this)">📥 Descargas</button>
-    <button onclick="showTab('verificar', this)">✔ Registro & Reglas</button>
-    <button onclick="showTab('admin', this)">🔐 Admin</button>
-  </nav>
+  <main class="container">
 
-  <main>
-    <section id="inicio" class="section active">
-      <div class="seleccion-box">
-        <h2>🇦🇷 Convocados Actuales — Selección Argentina (Top 7 ELO)</h2>
-        <p>Los 7 jugadores registrados con mayor puntaje ELO representan a Argentina en los desafíos internacionales online.</p>
-        <div class="seleccion-grid" id="seleccion-list"></div>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <h3>⚔ Cómo funciona el Sistema ELO</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted);">Todos comienzan con <strong>1000 puntos ELO</strong>. Solo cuentan mapas de <strong>Objetivo</strong> con un mínimo de <strong>4 vs 4 jugadores humanos</strong> (hasta 16 vs 16).</p>
+    <!-- ==================== SECCIÓN 1: INICIO ==================== -->
+    <section id="sec-inicio" class="page-section active">
+      <div class="hero-box">
+        <h1>COMUNIDAD ARGENTINA DE MEDAL OF HONOR</h1>
+        <p>MOHAA • Spearhead • Breakthrough — Sistema de ELO, Launcher propio, servidores estables y torneos competitivos.</p>
+        <div class="hero-btns">
+          <button class="btn-gold" onclick="irSeccion('jugar')">⬇ DESCARGAR JUEGO + LAUNCHER</button>
+          <button class="btn-dark" onclick="irSeccion('registro')">🔑 OBTENER MI KEY</button>
         </div>
-        <div class="card">
-          <h3>🛡 Partidas Mix Sin Banderas</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted);">Aquí compites como jugador individual. Los equipos se arman equilibrando el ELO promedio de cada bando.</p>
-        </div>
-        <div class="card">
-          <h3>🔒 Registro Oficial Obligatorio</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted);">Inscríbete en la pestaña <strong>Registro & Reglas</strong> para validar tu identidad y entrar al ranking oficial.</p>
+        <div class="hero-steps">
+          <span class="step-pill"><b>1.</b> Pedí tu Key</span>
+          <span class="step-pill"><b>2.</b> Bajá Juego + Mapas</span>
+          <span class="step-pill"><b>3.</b> Entrá con Launcher</span>
         </div>
       </div>
-      <div class="card">
-        <h3>🔥 Top 5 del Ranking General</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>#</th><th>Jugador</th><th>Puntos ELO</th><th>Partidas (4v4+)</th><th>Victorias</th><th>K/D</th></tr>
-            </thead>
-            <tbody id="top5-table"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <section id="ranking" class="section">
-      <div class="card" style="margin-bottom:1rem;">
-        <h3>🏆 Tabla Oficial de Posiciones ELO & Especialidades</h3>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.85rem;">Solo los jugadores verificados con insignia <span class="verified">✔</span> compiten por premios y Selección Argentina.</p>
-        <div class="filters-row">
-          <input type="text" id="search-player" placeholder="Buscar por nick..." onkeyup="renderTables()" />
-          <select id="filter-weapon" onchange="renderTables()">
-            <option value="general">🏅 Ordenar por: ELO General</option>
-            <option value="rifle">🔫 Especialidad: Rifle (ELO Rifle)</option>
-            <option value="sniper">🎯 Especialidad: Sniper (ELO Sniper)</option>
-            <option value="liviana">⚡ Especialidad: Liviana / SMG</option>
-            <option value="pesada">🔥 Especialidad: Pesada</option>
-          </select>
-          <select id="filter-status" onchange="renderTables()">
-            <option value="all">👥 Mostrar: Todos (Histórico + Oficial)</option>
-            <option value="verified">✔ Solo Registrados Oficiales</option>
-          </select>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Puesto</th><th>Jugador</th><th>Puntaje Seleccionado</th><th>Partidas</th><th>Ganadas</th><th>Perdidas</th><th>Kills</th><th>Muertes</th><th>K/D</th></tr>
-          </thead>
-          <tbody id="full-ranking-table"></tbody>
-        </table>
-      </div>
-    </section>
-    <section id="logros" class="section">
-      <div class="card" style="margin-bottom:1rem;">
-        <h3>🎖 Medallas y Logros de la Comunidad</h3>
-        <p style="font-size:0.9rem; color:var(--text-muted);">Desbloquea reconocimientos jugando partidas oficiales en el servidor.</p>
-      </div>
-      <div class="ach-grid">
-        <div class="ach-card"><h4>🇦🇷 Albiceleste</h4><p>Alcanza el Top 7 del Ranking ELO y entra en zona de Selección Argentina.</p></div>
-        <div class="ach-card"><h4>💣 Especialista en Objetivos</h4><p>Gana 25 mapas oficiales en modo Objetivo (4v4 o superior).</p></div>
-        <div class="ach-card"><h4>🎯 Francotirador de Élite</h4><p>Supera los 150 disparos a la cabeza contra jugadores verificados.</p></div>
-        <div class="ach-card"><h4>🔥 Imparable</h4><p>Consigue una racha de 15 eliminaciones sin morir en una partida oficial.</p></div>
-        <div class="ach-card"><h4>🛡 Soldado Verificado</h4><p>Completa el registro oficial con la administración.</p></div>
-        <div class="ach-card"><h4>👑 Veterano de Guerra</h4><p>Completa 50 partidas oficiales sin abandonar antes de terminar el mapa.</p></div>
-      </div>
-    </section>
+      <div class="main-grid">
+        <!-- COLUMNA PRINCIPAL IZQUIERDA -->
+        <div>
+          <!-- SERVIDORES EN VIVO -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+              <span class="card-title">SERVIDORES EN VIVO</span>
+              <span class="card-sub" style="color:var(--green);">● 3 Servidores Activos • Mix & Público</span>
+            </div>
+            <div class="three-col">
+              <div class="srv-card">
+                <div class="srv-info">
+                  <strong>ARG #1 | OBJETIVO MIX 4v4+</strong>
+                  <span>Breakthrough • Mapas Oficiales AR</span>
+                </div>
+                <button class="btn-entrar" onclick="irSeccion('jugar')">ENTRAR</button>
+              </div>
+              <div class="srv-card">
+                <div class="srv-info">
+                  <strong>ARG #2 | FFA PÚBLICO</strong>
+                  <span>Allied Assault • Clásicos & Custom</span>
+                </div>
+                <button class="btn-entrar" onclick="irSeccion('jugar')">ENTRAR</button>
+              </div>
+              <div class="srv-card">
+                <div class="srv-info">
+                  <strong>ARG #3 | TDM RIFLE ONLY</strong>
+                  <span>Breakthrough • Rotación Competitiva</span>
+                </div>
+                <button class="btn-entrar" onclick="irSeccion('jugar')">ENTRAR</button>
+              </div>
+            </div>
+          </div>
 
-    <section id="descargas" class="section">
-      <div class="grid-3">
-        <div class="card">
-          <h3>💿 Juego Completo Portable</h3>
-          <img src="juego.jpg" alt="Portada MOHAA" style="width:100%; height:190px; object-fit:cover; border-radius:6px; margin-bottom:0.85rem;" />
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">MOHAA + Spearhead + Breakthrough listo para descomprimir y jugar en Windows 10/11.</p>
-          <a href="#" class="btn btn-gold" onclick="alert('Próximamente')">⬇ Descargar Juego (Próximamente)</a>
-        </div>
-        <div class="card">
-          <h3>🗺 Pack de Mapas Oficiales</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">Todos los mapas de Objetivo de la rotación competitiva listos para copiar en <code>mainta</code>.</p>
-          <a href="#" class="btn" onclick="alert('Próximamente')">⬇ Descargar Mapas (Próximamente)</a>
-        </div>
-        <div class="card">
-          <h3>💬 Consultas por WhatsApp</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">¿Tienes dudas sobre cómo instalar el juego o cómo registrarte? Escríbenos directo.</p>
-          <button class="btn btn-wa" onclick="openWhatsAppChat()">📲 Abrir WhatsApp</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="verificar" class="section">
-      <div class="card" style="margin-bottom:1.2rem;">
-        <h3>✔ Registro Oficial de Jugadores</h3>
-        <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
-          Completa el siguiente formulario para validar tu identidad (tu teléfono y ciudad son estrictamente privados para administración; en la web solo se mostrará tu Nick y bandera de país).
-        </p>
-        <div style="width:100%; overflow:hidden; border-radius:8px; background:#fff;">
-          <iframe id="google-form" width="100%" height="987" frameborder="0" marginheight="0" marginwidth="0">Cargando formulario...</iframe>
-
-        </div>
-      </div>
-      <div class="card">
-        <h3>📜 Reglamento Básico de Convivencia</h3>
-        <ul style="padding-left:1.2rem; color:var(--text-muted); font-size:0.92rem; line-height:1.8;">
-          <li><strong>Prohibido el uso de cheats o scripts</strong> que otorguen ventaja injusta.</li>
-          <li><strong>Sin banderas ni política de clanes:</strong> en los Mix todos juegan como compañeros.</li>
-          <li><strong>Compromiso de partida:</strong> si entras a un Mix 4v4+, debes terminarlo salvo fuerza mayor.</li>
-          <li><strong>Respeto mutuo:</strong> toxicidad o difusión de la IP del servidor conllevan expulsión inmediata.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="admin" class="section">
-      <div class="card" id="admin-login" style="max-width:420px; margin:0 auto;">
-        <h3>🔐 Acceso Administración</h3>
-        <input type="password" id="admin-pass" placeholder="Clave de administrador" style="margin-bottom:0.75rem;" />
-        <button class="btn btn-gold" onclick="loginAdmin()">Entrar</button>
-      </div>
-      <div id="admin-panel" style="display:none;">
-        <div class="grid-3">
+          <!-- RANKINGS ELO RESUMEN -->
           <div class="card">
-            <h3>➕ Verificar / Agregar Jugador</h3>
-            <input type="text" id="new-nick" placeholder="Nick exacto en el juego" style="margin-bottom:0.6rem;" />
-            <input type="text" id="new-country" placeholder="País (Ej: Argentina, Chile)" style="margin-bottom:0.6rem;" />
-            <input type="text" id="new-ip" placeholder="IP del jugador (opcional)" style="margin-bottom:0.6rem;" />
-            <button class="btn" onclick="addVerifiedPlayer()">Guardar Verificado ✔</button>
+            <div class="card-header">
+              <span class="card-title">RANKINGS ELO</span>
+              <div class="pill-group" id="homeModeTabs">
+                <button class="pill-btn active" onclick="filtrarHome('GENERAL', this)">Objetivo 4v4+</button>
+                <button class="pill-btn" onclick="filtrarHome('RIFLE', this)">Rifle</button>
+                <button class="pill-btn" onclick="filtrarHome('SNIPER', this)">Sniper</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Puesto</th>
+                    <th>Jugador</th>
+                    <th>Partidas</th>
+                    <th>K/D</th>
+                    <th>ELO</th>
+                  </tr>
+                </thead>
+                <tbody id="homeRankingBody">
+                  <tr><td colspan="5" style="color:var(--muted);text-align:center;">Cargando estadísticas oficiales...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button class="btn-dark" style="padding:7px 14px;font-size:0.8rem;" onclick="irSeccion('rankings')">Ver tabla completa →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (SIDEBAR) -->
+        <aside>
+          <div class="card-gold" style="margin-bottom: 1.2rem;">
+            <div class="card-header" style="margin-bottom:0.4rem;">
+              <span class="card-title" style="color:var(--gold);">EQUIPO DEL MES — TOP 6 ELO</span>
+            </div>
+            <p class="card-sub" style="margin-bottom: 12px;">Los mejores 6 jugadores del mes • 1.º Semestre 2027</p>
+            <div id="equipoMesList">
+              <div class="top-row"><span style="color:var(--muted);">Cargando Top 6...</span></div>
+            </div>
+            <p class="card-sub" style="margin-top:8px;font-size:0.74rem;">Actualizado automáticamente desde el servidor • Mín. 15 partidas</p>
+          </div>
+
+          <div class="card">
+            <span class="card-title" style="display:block;margin-bottom:4px;">COMUNIDAD EN VIVO</span>
+            <p class="card-sub" id="sidebarDiscordStatus">Conectando con Discord...</p>
+            <a href="#discord" id="sideDiscordLink" target="_blank" class="btn-discord-full">UNIRSE AL DISCORD</a>
+            <a href="#whatsapp" id="sideWaLink" target="_blank" class="btn-wa-full">GRUPO WHATSAPP COMUNIDAD</a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 4 TARJETAS INFERIORES DE ACCESO RÁPIDO -->
+      <div class="four-col">
+        <div class="bottom-card" onclick="irSeccion('temporada')">
+          <img src="banner.jpg" alt="Calendario 2027">
+          <div class="bottom-card-body">
+            <strong>CALENDARIO 2027</strong>
+            <span>Torneos 1.º y 2.º Semestre • Mix oficiales</span>
+          </div>
+        </div>
+        <div class="bottom-card" onclick="irSeccion('noticias')">
+          <img src="juego.jpg" alt="Noticias">
+          <div class="bottom-card-body">
+            <strong>NOTICIAS</strong>
+            <span>Novedades locales y mundiales Temporada 2027</span>
+          </div>
+        </div>
+        <div class="bottom-card" onclick="irSeccion('comunidad')">
+          <img src="banner.jpg" alt="Historia">
+          <div class="bottom-card-body">
+            <strong>HISTORIA DEL MEDAL</strong>
+            <span>De los cibers al launcher: 20+ años de historia</span>
+          </div>
+        </div>
+        <div class="bottom-card" onclick="irSeccion('comunidad')">
+          <img src="juego.jpg" alt="Galería">
+          <div class="bottom-card-body">
+            <strong>GALERÍA: TORNEOS Y JUNTADAS</strong>
+            <span>Fotos de torneos presenciales, asados y juntadas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: JUGAR Y DESCARGAS ==================== -->
+    <section id="sec-jugar" class="page-section">
+      <div class="breadcrumb">Inicio › Jugar y Descargas</div>
+      <h2 class="page-title">JUGAR Y DESCARGAS</h2>
+      <p class="page-sub">Todo listo en 3 pasos para entrar a los mix sin errores ni archivos distintos</p>
+
+      <div class="three-col" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <span class="badge-tag">1</span>
+          <strong style="display:block;margin-bottom:6px;font-size:1rem;">REGISTRATE Y OBTENÉ TU KEY</strong>
+          <p class="card-sub" style="margin-bottom:12px;">Creás tu cuenta con tu nick oficial, generás tu clave única (Key) y la cargás en el launcher para vincular tu ELO.</p>
+          <button class="btn-dark" style="padding:7px 14px;font-size:0.82rem;" onclick="irSeccion('registro')">OBTENER MI KEY</button>
+        </div>
+        <div class="card">
+          <span class="badge-tag">2</span>
+          <strong style="display:block;margin-bottom:6px;font-size:1rem;">BAJÁ EL JUEGO + MAPAS</strong>
+          <p class="card-sub" style="margin-bottom:12px;">Descargá el cliente completo con MOHAA, Spearhead y Breakthrough limpio, parchado y con todos los mapas oficiales.</p>
+          <span style="font-size:0.76rem;color:var(--gold);">• Listo para descomprimir en C:\MOH_REVIVAL</span>
+        </div>
+        <div class="card">
+          <span class="badge-tag">3</span>
+          <strong style="display:block;margin-bottom:6px;font-size:1rem;">ABRÍ EL LAUNCHER Y ENTRÁ</strong>
+          <p class="card-sub" style="margin-bottom:12px;">Iniciás el launcher, ponés tu nick + key, el sistema verifica tus archivos y te conectás directo al servidor.</p>
+          <span style="font-size:0.76rem;color:var(--green);">✓ Anti-cheat y resolución panorámica integrados</span>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-title">DESCARGAS OFICIALES</span>
+              <p class="card-sub">Servidores de descarga directos sin publicidad ni acortadores</p>
+            </div>
+          </div>
+
+          <div class="srv-card" style="margin-bottom:12px;">
+            <div class="srv-info">
+              <strong>JUEGO COMPLETO + PACK DE MAPAS (AA / SH / BT)</strong>
+              <span>Incluye parches widescreen, menú F7 propio y mapas competitivos AR</span>
+            </div>
+            <a href="#LINK_DRIVE_JUEGO" id="btnDownJuego" target="_blank" class="btn-gold" style="padding:9px 16px;font-size:0.84rem;">⬇ DESCARGAR PAQUETE COMPLETO</a>
+          </div>
+
+          <div class="srv-card" style="margin-bottom:12px;">
+            <div class="srv-info">
+              <strong>LAUNCHER MEDAL ARGENTINA v2.0</strong>
+              <span style="color:var(--green);">✓ Verificación SHA256 • Vigilancia en vivo • Selector 16:9</span>
+            </div>
+            <a href="#LINK_DRIVE_LAUNCHER" id="btnDownLauncher" target="_blank" class="btn-gold" style="padding:9px 16px;font-size:0.84rem;">⬇ DESCARGAR LAUNCHER</a>
+          </div>
+
+          <div class="srv-card">
+            <div class="srv-info">
+              <strong>SOLO PACK DE MAPAS OFICIALES AR (Para quienes ya tienen el juego)</strong>
+              <span>Packs auditados de Objetivo y TDM/FFA listos para pegar en carpeta main</span>
+            </div>
+            <a href="#LINK_DRIVE_MAPAS" id="btnDownMapas" target="_blank" class="btn-dark" style="padding:9px 16px;font-size:0.84rem;">⬇ DESCARGAR MAPAS</a>
+          </div>
+        </div>
+
+        <aside class="card-gold">
+          <span class="card-title" style="color:var(--gold);display:block;margin-bottom:8px;">¿CÓMO FUNCIONA Y POR QUÉ USAMOS KEY Y LAUNCHER?</span>
+          <p class="card-sub" style="margin-bottom:14px;">Garantía de juego justo, estable y competitivo</p>
+
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:0.88rem;color:#fff;">✔ Mismos mapas y versión para todos</strong>
+            <p class="card-sub">Evitamos desconexiones o errores de mapa que te saquen de la partida. Todos corren la misma versión exacta.</p>
+          </div>
+          <div style="margin-bottom:12px;">
+            <strong style="font-size:0.88rem;color:#fff;">✔ Verificación limpia antes de entrar</strong>
+            <p class="card-sub">El launcher revisa que no haya archivos corruptos ni modificados, garantizando partidas libres de cheats.</p>
+          </div>
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:0.88rem;color:#fff;">✔ Tu Key vincula cada partida a tu ELO</strong>
+            <p class="card-sub">La key identifica tu cuenta para sumar puntos a tu ranking de Objetivo, FFA o TDM.</p>
+          </div>
+
+          <a href="#whatsapp" id="jugarWaHelp" target="_blank" class="btn-wa-full">¿Dudas al instalar? Ir a WhatsApp Soporte</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: RANKINGS ELO ==================== -->
+    <section id="sec-rankings" class="page-section">
+      <div class="breadcrumb">Inicio › Rankings</div>
+      <h2 class="page-title">RANKINGS ELO</h2>
+      <p class="page-sub">Clasificación individual de mix sin clanes — Temporada 2027</p>
+
+      <div class="filter-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <div class="pill-group" id="fullModeTabs">
+            <button class="pill-btn active" onclick="filtrarFull('GENERAL', this)">Objetivo 4v4+</button>
+            <button class="pill-btn" onclick="filtrarFull('RIFLE', this)">Rifle</button>
+            <button class="pill-btn" onclick="filtrarFull('SNIPER', this)">Sniper</button>
+            <button class="pill-btn" onclick="filtrarFull('SMG', this)">Subfusil</button>
+          </div>
+          <div class="pill-group">
+            <button class="pill-btn active">1.º Semestre 2027</button>
+            <button class="pill-btn" onclick="alert('El 2.º Semestre 2027 inicia en Julio.')">2.º Semestre 2027</button>
+          </div>
+        </div>
+        <input type="text" id="searchPlayer" class="form-control" style="max-width:240px;" placeholder="🔍 Buscar nick..." oninput="renderFullTable()">
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Puesto</th>
+                  <th>Jugador</th>
+                  <th>Partidas / Kills</th>
+                  <th>K/D</th>
+                  <th>ELO</th>
+                </tr>
+              </thead>
+              <tbody id="fullRankingBody">
+                <tr><td colspan="5" style="color:var(--muted);text-align:center;">Cargando ranking...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card-gold" style="margin-bottom:1.2rem;">
+            <span class="card-title" style="color:var(--gold);display:block;margin-bottom:6px;">EQUIPO DEL MES — TOP 6 ELO</span>
+            <p class="card-sub" style="margin-bottom:10px;">Los mejores 6 jugadores del mes</p>
+            <div id="equipoMesListFull"></div>
           </div>
           <div class="card">
-            <h3>📝 Generar Whitelist.cfg</h3>
-            <textarea id="whitelist-output" rows="5" readonly style="margin-bottom:0.6rem;"></textarea>
-            <button class="btn btn-gold" onclick="copyWhitelist()">Copiar Whitelist</button>
+            <span class="card-title" style="display:block;margin-bottom:8px;">REGLAMENTO DE RANKING</span>
+            <p class="card-sub" style="margin-bottom:6px;">• Solo partidas de mix validadas por el Launcher</p>
+            <p class="card-sub" style="margin-bottom:6px;">• Sin tags de clanes en el nick oficial</p>
+            <p class="card-sub">• Sistema anti-smurf y anti-cheat activo</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: REGISTRO Y MI KEY ==================== -->
+    <section id="sec-registro" class="page-section">
+      <div class="breadcrumb">Inicio › Jugar › Registro y Mi Key</div>
+      <h2 class="page-title">REGISTRO Y MI KEY</h2>
+      <p class="page-sub">Creá tu nick único para jugar los mix, entrar con el Launcher y sumar ELO</p>
+
+      <div class="two-col">
+        <div class="card">
+          <span class="card-title" style="display:block;margin-bottom:4px;">CREAR CUENTA DE JUGADOR</span>
+          <p class="card-sub" style="margin-bottom:14px;">Completá tus datos para registrar tu usuario oficial y recibir tu Key al instante</p>
+
+          <form id="formRegistroAR" onsubmit="enviarRegistroWeb(event)">
+            <div class="two-col" style="gap:10px;">
+              <div class="form-group">
+                <label>Nombre real *</label>
+                <input type="text" id="regNombre" class="form-control" placeholder="Ej: Maximiliano" required>
+              </div>
+              <div class="form-group">
+                <label>Nick oficial en el juego (sin clan) *</label>
+                <input type="text" id="regNick" class="form-control" placeholder="Ej: Viper_AR" required>
+              </div>
+            </div>
+
+            <div class="two-col" style="gap:10px;">
+              <div class="form-group">
+                <label>Fecha de nacimiento *</label>
+                <input type="date" id="regNacimiento" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label>País y Ciudad *</label>
+                <input type="text" id="regPais" class="form-control" placeholder="Ej: Argentina - Mendoza" required>
+              </div>
+            </div>
+
+            <div class="two-col" style="gap:10px;">
+              <div class="form-group">
+                <label>WhatsApp (privado, solo admin) *</label>
+                <input type="tel" id="regWhatsapp" class="form-control" placeholder="Ej: +54 9 261..." required>
+              </div>
+              <div class="form-group">
+                <label>Correo electrónico *</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="tu-email@correo.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Discord o Red Social (opcional)</label>
+              <input type="text" id="regRedes" class="form-control" placeholder="Ej: @usuario_discord o Instagram">
+            </div>
+
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+              <input type="checkbox" id="regAcepto" required style="width:16px;height:16px;">
+              <label for="regAcepto" style="margin:0;font-weight:400;">Acepto el reglamento de juego limpio y fair play (sin cheats ni toxicidad).</label>
+            </div>
+
+            <button type="submit" id="btnSubmitReg" class="btn-gold" style="width:100%;justify-content:center;margin-top:6px;">🔑 GENERAR MI KEY DE JUEGO</button>
+          </form>
+        </div>
+
+        <div class="card-gold">
+          <span class="card-title" style="color:var(--gold);display:block;margin-bottom:4px;">TU KEY DEL LAUNCHER</span>
+          <p class="card-sub">Tu clave de identidad para entrar al servidor y registrar tu ELO</p>
+
+          <div class="key-display-box">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--green);margin-bottom:8px;" id="keyStatusBadge">● PENDIENTE DE REGISTRO</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="card-sub">NICK REGISTRADO</span>
+              <strong style="font-size:1.05rem;color:#fff;" id="resNick">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span class="card-sub">TU CLAVE ÚNICA (KEY)</span>
+              <span class="key-value" id="resKey">AR-XXXX</span>
+            </div>
+            <button type="button" class="btn-dark" style="width:100%;justify-content:center;" onclick="copiarMiKey()">📋 COPIAR KEY</button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <strong style="font-size:0.86rem;color:#fff;">🔑 Pegala una sola vez al abrir el Launcher</strong>
+            <p class="card-sub">La cargás la primera vez que abrís el Launcher y queda guardada automáticamente.</p>
+          </div>
+          <div style="margin-bottom:10px;">
+            <strong style="font-size:0.86rem;color:#fff;">🔒 No la compartas: queda atada a tu ELO</strong>
+            <p class="card-sub">Tu progreso, estadísticas y puesto en el ranking dependen de esta clave.</p>
+          </div>
+          <div>
+            <strong style="font-size:0.86rem;color:#fff;">⚙ Funciona en Objetivo 4v4+, FFA y TDM</strong>
+            <p class="card-sub">Válida para todos los servidores oficiales de la comunidad.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== SECCIÓN 5: TEMPORADA 2027 ==================== -->
+    <section id="sec-temporada" class="page-section">
+      <div class="breadcrumb">Inicio › Temporada 2027</div>
+      <h2 class="page-title">TEMPORADA 2027</h2>
+      <p class="page-sub">Calendario dividido en dos semestres — Mix individuales sin clanes</p>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="semestreTabs">
+          <button class="pill-btn active" onclick="cambiarSemestre(1, this)">1.º Semestre (Ene–Jun 2027)</button>
+          <button class="pill-btn" onclick="cambiarSemestre(2, this)">2.º Semestre (Jul–Dic 2027)</button>
+        </div>
+        <span class="step-pill">Reglamento: Mix oficiales de 4v4+ con ELO activo</span>
+      </div>
+
+      <div class="main-grid">
+        <div class="card" id="calendarioSem1">
+          <div class="card-header">
+            <span class="card-title">CALENDARIO DE EVENTOS - 1.º SEMESTRE 2027</span>
+          </div>
+
+          <div class="event-row">
+            <div class="date-box"><strong>12</strong><span>ENE</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag">TORNEO OFICIAL</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Copa Verano Mix (Objetivo 4v4+)</strong>
+              <span class="card-sub">The Hunt, Southern France, Stalingrad, Omaha Beach • Servidor ARG #1 • 21:00 hs</span>
+            </div>
+            <span style="font-size:0.75rem;color:var(--green);font-weight:700;">Inscripciones abiertas</span>
+          </div>
+
+          <div class="event-row">
+            <div class="date-box"><strong>20</strong><span>FEB</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag" style="background:rgba(88,166,255,0.18);color:var(--celeste);">EVENTO COMUNIDAD</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Noche FFA Pública - Especial Mapas Clásicos</strong>
+              <span class="card-sub">Rotación abierta para toda la comunidad • 22:00 hs</span>
+            </div>
+            <span class="card-sub">Programado</span>
+          </div>
+
+          <div class="event-row">
+            <div class="date-box"><strong>15</strong><span>MAR</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag">TORNEO RELÁMPAGO</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Torneo Relámpago TDM (Rifle Only)</strong>
+              <span class="card-sub">Modalidad Deathmatch por equipos, sorteo de capitanes • 20:00 hs</span>
+            </div>
+            <span class="card-sub">Programado</span>
+          </div>
+
+          <div class="event-row" style="margin-bottom:0;">
+            <div class="date-box"><strong>28</strong><span>JUN</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag">CIERRE DE TEMPORADA</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Cierre 1.º Semestre 2027 y Premiación</strong>
+              <span class="card-sub">Corte de ranking ELO, anuncio del Top 6 Histórico y entrega de medallas virtuales • 21:00 hs</span>
+            </div>
+            <span class="card-sub">Fin de etapa</span>
+          </div>
+        </div>
+
+        <div class="card" id="calendarioSem2" style="display:none;">
+          <div class="card-header">
+            <span class="card-title">CALENDARIO DE EVENTOS - 2.º SEMESTRE 2027</span>
+          </div>
+          <div class="event-row">
+            <div class="date-box"><strong>10</strong><span>JUL</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag">APERTURA 2.º SEMESTRE</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Inicio 2.º Semestre ELO & Nuevos Mapas</strong>
+              <span class="card-sub">Reinicio parcial de ELO y entrada de rotación de invierno • 21:00 hs</span>
+            </div>
+            <span class="card-sub">Próximamente</span>
+          </div>
+          <div class="event-row" style="margin-bottom:0;">
+            <div class="date-box"><strong>12</strong><span>DIC</span></div>
+            <div style="flex:1;">
+              <span class="badge-tag">COPA FIN DE AÑO</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">Gran Copa Fin de Año Medal Argentina 2027</strong>
+              <span class="card-sub">Torneo cierre anual con los mejores jugadores de ambos semestres • 21:00 hs</span>
+            </div>
+            <span class="card-sub">Próximamente</span>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card-gold" style="margin-bottom:1.2rem;">
+            <span class="card-title" style="color:var(--gold);display:block;margin-bottom:6px;">EQUIPO DEL MES — TOP 6 ELO</span>
+            <p class="card-sub" style="margin-bottom:10px;">Clasificación vigente 1.º Semestre 2027</p>
+            <div id="equipoMesListTemp"></div>
+          </div>
+          <div class="card">
+            <span class="card-title" style="display:block;margin-bottom:6px;">2.º SEMESTRE 2027</span>
+            <p class="card-sub" style="margin-bottom:6px;">Próxima etapa: 1 Jul – 20 Dic 2027</p>
+            <p class="card-sub">• Reinicio parcial de ELO, nuevos mapas en rotación de Objetivo 4v4+ y Copa de Fin de Año.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 6: NOTICIAS ==================== -->
+    <section id="sec-noticias" class="page-section">
+      <div class="breadcrumb">Inicio › Noticias</div>
+      <h2 class="page-title">NOTICIAS</h2>
+      <p class="page-sub">Novedades locales de Argentina y actualidad de Medal of Honor</p>
+
+      <div class="main-grid">
+        <div>
+          <div class="card" style="margin-bottom:1.2rem;">
+            <img src="banner.jpg" alt="Portada Noticia" style="width:100%;height:220px;object-fit:cover;border-radius:8px;margin-bottom:12px;">
+            <span class="badge-tag">ARGENTINA</span>
+            <h3 style="font-size:1.2rem;margin:6px 0;">Arranca la Temporada 2027: Launcher propio, sistema de Keys y rotación oficial 4v4+</h3>
+            <p class="card-sub" style="margin-bottom:12px;">Comienza oficialmente la nueva etapa competitiva con el sistema de ELO unificado, cliente limpio para toda la comunidad y servidores configurados sin modificaciones de armas.</p>
+            <button class="btn-gold" style="padding:8px 14px;font-size:0.82rem;" onclick="irSeccion('jugar')">Descargar Cliente Oficial</button>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <span class="badge-tag">COMUNIDAD</span>
+              <strong style="display:block;margin:6px 0;font-size:0.98rem;">Nueva organización por Semestres y Equipo del Mes</strong>
+              <p class="card-sub">Cada mes se destaca al Top 6 de mayor ELO activo en los servidores de Objetivo, FFA y TDM.</p>
+            </div>
+            <div class="card">
+              <span class="badge-tag" style="background:rgba(88,166,255,0.18);color:var(--celeste);">TÉCNICA</span>
+              <strong style="display:block;margin:6px 0;font-size:0.98rem;">Panel rápido F7 y soporte panorámico 16:9 nativo</strong>
+              <p class="card-sub">Nuestro paquete incluye menú rápido propio en partida para ajustar mira, resolución y sonido ambiente al instante.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card">
+          <span class="card-title" style="display:block;margin-bottom:6px;">SUMATE A LA COMUNIDAD</span>
+          <p class="card-sub">Enterate al instante cuando se arman mix en Discord o WhatsApp.</p>
+          <a href="#discord" id="newsDiscordLink" target="_blank" class="btn-discord-full">UNIRSE AL DISCORD</a>
+          <a href="#whatsapp" id="newsWaLink" target="_blank" class="btn-wa-full">GRUPO WHATSAPP COMUNIDAD</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 7: COMUNIDAD (HISTORIA Y GALERÍA) ==================== -->
+    <section id="sec-comunidad" class="page-section">
+      <div class="breadcrumb">Inicio › Comunidad</div>
+      <h2 class="page-title">COMUNIDAD</h2>
+      <p class="page-sub">Historia del Medal argentino y galería de torneos y juntadas</p>
+
+      <div class="two-col">
+        <div class="card">
+          <span class="card-title" style="display:block;margin-bottom:4px;">HISTORIA DEL MEDAL ARGENTINO</span>
+          <p class="card-sub" style="margin-bottom:1.2rem;">Más de 20 años de trayectoria, desde los cibers al sistema de ELO actual</p>
+
+          <div class="timeline-item">
+            <span class="badge-tag">2002–2005</span>
+            <strong style="display:block;color:#fff;margin-bottom:3px;">Los primeros cibers con CRT y salas LAN</strong>
+            <p class="card-sub">El auge de MOHAA en los ciber cafés de todo el país. Torneos en red local, clanes históricos y el clásico mapa The Hunt.</p>
+          </div>
+          <div class="timeline-item">
+            <span class="badge-tag">2006–2012</span>
+            <strong style="display:block;color:#fff;margin-bottom:3px;">Expansion Spearhead y Breakthrough en todo el país</strong>
+            <p class="card-sub">Llegan las expansiones oficiales. Servidores nacionales, ligas competitivas de Objetivo y noches eternas de mix.</p>
+          </div>
+          <div class="timeline-item">
+            <span class="badge-tag">2013–2025</span>
+            <strong style="display:block;color:#fff;margin-bottom:3px;">Servidores comunitarios y regreso de veteranos</strong>
+            <p class="card-sub">Resistencia de la comunidad. Servidores autogestionados, revancha de viejas glorias y unificación en WhatsApp y Discord.</p>
+          </div>
+          <div class="timeline-item" style="margin-bottom:0;">
+            <span class="badge-tag">2026–2027</span>
+            <strong style="display:block;color:#fff;margin-bottom:3px;">Launcher propio, mix sin clanes y sistema ELO</strong>
+            <p class="card-sub">La era moderna: automatización con Launcher, anticheat, estadísticas individuales y Equipo del Mes.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="card-title" style="display:block;margin-bottom:4px;">GALERÍA: TORNEOS Y JUNTADAS</span>
+          <p class="card-sub" style="margin-bottom:1.2rem;">Momentos compartidos por los jugadores a lo largo de los años</p>
+          <div class="gallery-grid">
+            <div class="gallery-card">
+              <img src="banner.jpg" alt="Torneo LAN">
+              <p>Torneo LAN Buenos Aires</p>
+            </div>
+            <div class="gallery-card">
+              <img src="juego.jpg" alt="Juntada Mendoza">
+              <p>Juntada y asado en Mendoza</p>
+            </div>
+            <div class="gallery-card">
+              <img src="juego.jpg" alt="Final Nocturna">
+              <p>Final Nocturna Objetivo 4v4+</p>
+            </div>
+            <div class="gallery-card">
+              <img src="banner.jpg" alt="Encuentro Córdoba">
+              <p>Encuentro Comunidad Córdoba</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
-
-  <a href="#" class="wa-float" onclick="openWhatsAppChat(); return false;">💬 WhatsApp Consultas</a>
-
-  <footer>COMUNIDAD DE MEDAL OF HONOR · Argentina 🇦🇷 · Sistema ELO & Estadísticas Automatizadas</footer>
   <script>
-    const WHATSAPP_NUMBER = "5492615660727";
-    const ADMIN_PASSWORD = "admin";
-    let playersData = [];
+    // ================= CONFIGURACIÓN DE ENLACES =================
+    const CONFIG_WEB = {
+      DISCORD_INVITE: "https://discord.gg",
+      DISCORD_SERVER_ID: "TU_ID_SERVIDOR_DISCORD",
+      WHATSAPP_GRUPO: "https://whatsapp.com",
+      LINK_JUEGO_DRIVE: "https://google.com",
+      LINK_LAUNCHER_DRIVE: "https://google.com",
+      LINK_MAPAS_DRIVE: "https://google.com",
+      APPS_SCRIPT_ID: "AKfycbyfQKmXLeNTMwC6HKC_Pd84r_ySYxJIv-5f-P0TVR5Wo7sCES2fMbNxEucllCY-fcod"
+    };
 
-    function getFlag(country) {
-      if (!country) return "";
-      const c = country.toLowerCase();
-      if (c.includes("arg")) return "🇦🇷";
-      if (c.includes("chi")) return "🇨🇱";
-      if (c.includes("uru")) return "🇺🇾";
-      if (c.includes("bra")) return "🇧🇷";
-      if (c.includes("bol")) return "🇧🇴";
-      if (c.includes("par")) return "🇵🇾";
-      if (c.includes("per")) return "🇵🇪";
-      return "🌎";
+    const SCRIPT_URL = `https://google.com{CONFIG_WEB.APPS_SCRIPT_ID}/exec`;
+    let statsData = { GENERAL: [], RIFLE: [], SNIPER: [], SMG: [] };
+    let currentHomeMode = "GENERAL";
+    let currentFullMode = "GENERAL";
+
+    // Asignar enlaces al iniciar
+    document.addEventListener("DOMContentLoaded", () => {
+      ["navDiscordLink", "sideDiscordLink", "newsDiscordLink"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG_WEB.DISCORD_INVITE;
+      });
+      ["sideWaLink", "jugarWaHelp", "newsWaLink"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = CONFIG_WEB.WHATSAPP_GRUPO;
+      });
+      document.getElementById("btnDownJuego").href = CONFIG_WEB.LINK_JUEGO_DRIVE;
+      document.getElementById("btnDownLauncher").href = CONFIG_WEB.LINK_LAUNCHER_DRIVE;
+      document.getElementById("btnDownMapas").href = CONFIG_WEB.LINK_MAPAS_DRIVE;
+
+      cargarStats();
+      cargarDiscordWidget();
+    });
+
+    // Navegación entre pestañas sin recargar
+    function irSeccion(sec) {
+      document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById("sec-" + sec);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll("#navLinks button").forEach(b => {
+        b.classList.toggle("active", b.dataset.sec === sec);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function openWhatsAppChat() {
-      const msg = encodeURIComponent("Hola! Tengo una consulta sobre la COMUNIDAD DE MEDAL OF HONOR.");
-      window.open("https://wa.me" + WHATSAPP_NUMBER + "?text=" + msg, "_blank");
+    function cambiarSemestre(num, btn) {
+      document.querySelectorAll("#semestreTabs .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("calendarioSem1").style.display = num === 1 ? "block" : "none";
+      document.getElementById("calendarioSem2").style.display = num === 2 ? "block" : "none";
     }
 
-    function showTab(tabId, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (btn) btn.classList.add('active');
+    // Contador en vivo de Discord
+    async function cargarDiscordWidget() {
+      if (!CONFIG_WEB.DISCORD_SERVER_ID || CONFIG_WEB.DISCORD_SERVER_ID.includes("TU_ID")) {
+        document.getElementById("sidebarDiscordStatus").textContent = "Salas de voz y mix en vivo • Sumate al servidor";
+        return;
+      }
+      try {
+        const r = await fetch(`https://discord.com{CONFIG_WEB.DISCORD_SERVER_ID}/widget.json`);
+        const d = await r.json();
+        const online = d.presence_count || 0;
+        document.getElementById("navDiscordCount").textContent = `${online} online`;
+        document.getElementById("sidebarDiscordStatus").innerHTML = `<span style="color:var(--green);font-weight:700;">● ${online} Jugadores Online</span> • Salas de voz y mix en vivo`;
+      } catch (e) {
+        document.getElementById("sidebarDiscordStatus").textContent = "Salas de voz y mix en vivo • Sumate al servidor";
+      }
     }
 
-    function renderAll() {
-      const top7 = [...playersData].sort((a, b) => b.elo - a.elo).filter(p => p.verified).slice(0, 7);
-      const selBox = document.getElementById('seleccion-list');
-      selBox.innerHTML = top7.length === 0
-        ? '<p style="color:var(--text-muted); font-size:0.9rem;">Aún no hay jugadores registrados con tilde ✔ en <code>verificados.json</code>.</p>'
-        : top7.map((p, i) => '<div class="player-sel"><div class="pos">TITULAR #' + (i+1) + '</div><div class="nick">' + getFlag(p.country) + ' ' + p.nick + ' ✔</div><div class="elo">' + p.elo + ' ELO</div></div>').join('');
-      renderTables();
-      updateWhitelistBox();
+    // Cargar stats.json y armar Rankings + Equipo del Mes Top 6
+    async function cargarStats() {
+      try {
+        const r = await fetch(`stats.json?t=${Date.now()}`);
+        const data = await r.json();
+        statsData = data;
+        renderHomeTable();
+        renderFullTable();
+        renderEquipoMes();
+      } catch (e) {
+        document.getElementById("homeRankingBody").innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Sin datos cargados aún en stats.json</td></tr>`;
+      }
     }
 
-    function renderTables() {
-      const q = (document.getElementById('search-player').value || '').toLowerCase();
-      const weapon = document.getElementById('filter-weapon').value;
-      const status = document.getElementById('filter-status').value;
+    function filtrarHome(modo, btn) {
+      currentHomeMode = modo;
+      document.querySelectorAll("#homeModeTabs .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderHomeTable();
+    }
 
-      const getScore = (p) => {
-        if (weapon === "general") return p.elo;
-        return (p.elo_weapons && p.elo_weapons[weapon]) ? p.elo_weapons[weapon] : 1000;
+    function filtrarFull(modo, btn) {
+      currentFullMode = modo;
+      document.querySelectorAll("#fullModeTabs .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderFullTable();
+    }
+
+    function renderHomeTable() {
+      const lista = (statsData[currentHomeMode] || []).slice(0, 8);
+      const tbody = document.getElementById("homeRankingBody");
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">Aún no hay partidas registradas en esta categoría.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = lista.map((j, i) => `
+        <tr>
+          <td class="rank-num ${i < 3 ? 'rank-' + (i + 1) : ''}">${i + 1}</td>
+          <td><strong>${j.nick}</strong></td>
+          <td>${j.partidas || j.kills || 0}</td>
+          <td>${j.kd || "1.00"}</td>
+          <td class="elo-badge">${j.elo || (1000 + (j.kills || 0))}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderFullTable() {
+      const q = (document.getElementById("searchPlayer")?.value || "").toLowerCase();
+      const lista = (statsData[currentFullMode] || []).filter(j => j.nick.toLowerCase().includes(q));
+      const tbody = document.getElementById("fullRankingBody");
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No se encontraron jugadores.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = lista.map((j, i) => `
+        <tr>
+          <td class="rank-num ${i < 3 ? 'rank-' + (i + 1) : ''}">${i + 1}</td>
+          <td><strong>${j.nick}</strong></td>
+          <td>${j.partidas || 0} / ${j.kills || 0}</td>
+          <td>${j.kd || "1.00"}</td>
+          <td class="elo-badge">${j.elo || (1000 + (j.kills || 0))}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderEquipoMes() {
+      const top6 = (statsData.GENERAL || []).slice(0, 6);
+      const html = top6.length ? top6.map((j, i) => `
+        <div class="top-row ${i === 0 ? 'first' : ''}">
+          <span><strong style="color:var(--gold);margin-right:6px;">#${i + 1}</strong> ${j.nick}</span>
+          <span class="elo-badge">${j.elo || (1000 + (j.kills || 0))} ELO</span>
+        </div>
+      `).join("") : `<div class="top-row"><span style="color:var(--muted);">Aún sin partidas suficientes</span></div>`;
+
+      ["equipoMesList", "equipoMesListFull", "equipoMesListTemp"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    // Registro automático de jugador y generación de Key en vivo
+    async function enviarRegistroWeb(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitReg");
+      btn.disabled = true;
+      btn.textContent = "⏳ GENERANDO TU KEY...";
+
+      const payload = {
+        nombre: document.getElementById("regNombre").value.trim(),
+        nick: document.getElementById("regNick").value.trim(),
+        nacimiento: document.getElementById("regNacimiento").value,
+        pais: document.getElementById("regPais").value.trim(),
+        whatsapp: document.getElementById("regWhatsapp").value.trim(),
+        email: document.getElementById("regEmail").value.trim(),
+        redes: document.getElementById("regRedes").value.trim()
       };
 
-      const top5 = [...playersData].sort((a, b) => b.elo - a.elo).slice(0, 5);
-      document.getElementById('top5-table').innerHTML = top5.map((p, i) =>
-        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + (p.verified ? getFlag(p.country) + ' ' : '') + p.nick +
-        (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Sin registrar)</span>') +
-        '</td><td><strong style="color:var(--gold)">' + p.elo + '</strong></td><td>' + p.matches + '</td><td>' + p.wins + '</td><td>' + (p.kills / Math.max(1, p.deaths)).toFixed(2) + '</td></tr>'
-      ).join('');
-
-      let filtered = playersData.filter(p => p.nick.toLowerCase().includes(q));
-      if (status === "verified") filtered = filtered.filter(p => p.verified);
-      filtered.sort((a, b) => getScore(b) - getScore(a));
-
-      document.getElementById('full-ranking-table').innerHTML = filtered.map((p, i) =>
-        '<tr><td><strong>#' + (i+1) + '</strong></td><td>' + (p.verified ? getFlag(p.country) + ' ' : '') + p.nick +
-        (p.verified ? '<span class="verified">✔</span>' : '<span class="unverified">(Pendiente)</span>') +
-        '</td><td><strong style="color:var(--gold)">' + getScore(p) + '</strong></td><td>' + p.matches + '</td><td>' + p.wins + '</td><td>' + p.losses + '</td><td>' + p.kills + '</td><td>' + p.deaths + '</td><td>' + (p.kills / Math.max(1, p.deaths)).toFixed(2) + '</td></tr>'
-      ).join('');
-    }
-
-    function loginAdmin() {
-      if (document.getElementById('admin-pass').value === ADMIN_PASSWORD) {
-        document.getElementById('admin-login').style.display = 'none';
-        document.getElementById('admin-panel').style.display = 'block';
-        updateWhitelistBox();
-      } else { alert("Clave incorrecta."); }
-    }
-
-    function addVerifiedPlayer() {
-      const nick = document.getElementById('new-nick').value.trim();
-      const country = document.getElementById('new-country').value.trim() || "Argentina";
-      const ip = document.getElementById('new-ip').value.trim();
-      if (!nick) return alert("Escribe un nick.");
-      const ex = playersData.find(p => p.nick.toLowerCase() === nick.toLowerCase());
-      if (ex) { ex.verified = true; ex.country = country; if (ip) ex.ip = ip; }
-      else { playersData.push({ nick: nick, elo: 1000, elo_weapons: {rifle:1000,sniper:1000,liviana:1000,pesada:1000}, matches: 0, wins: 0, losses: 0, kills: 0, deaths: 0, verified: true, country: country, ip: ip }); }
-      document.getElementById('new-nick').value = '';
-      document.getElementById('new-country').value = '';
-      document.getElementById('new-ip').value = '';
-      renderAll();
-      alert("Jugador " + nick + " verificado.");
-    }
-
-    function updateWhitelistBox() {
-      const box = document.getElementById('whitelist-output');
-      if (!box) return;
-      box.value = "// Whitelist\n" + playersData.filter(p => p.verified).map(p => "// " + p.nick + " (" + (p.country || "AR") + ") - IP: " + (p.ip || "Pendiente")).join("\n");
-    }
-
-    function copyWhitelist() {
-      const box = document.getElementById('whitelist-output');
-      box.select();
-      document.execCommand('copy');
-      alert("Whitelist copiada.");
-    }
-
-        document.getElementById('google-form').src = "https://docs." + "google" + ".com/forms/d/e/1FAIpQLSfD-y0HxXB3RBobk-OtP8t5znPQ46HHMCnPwBbAjOI54fbxww/viewform?embedded=true";
-    fetch('stats.json?v=' + Date.now())
-
-      .then(r => r.json())
-      .then(d => {
-        if (d && d.players) {
-          playersData = d.players;
-          if (d.updated) document.getElementById('last-update').innerHTML = 'Actualizado: <strong>' + d.updated + '</strong>';
-          renderAll();
+      try {
+        const resp = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+        if (res.ok) {
+          document.getElementById("keyStatusBadge").textContent = "● KEY GENERADA Y ACTIVA";
+          document.getElementById("resNick").textContent = res.nick;
+          document.getElementById("resKey").textContent = res.key;
+          alert(`¡Registro exitoso, ${res.nick}!\n\nTu Key oficial es: ${res.key}\nYa podés copiarla y usarla en el Launcher.`);
+        } else {
+          alert(res.error || "Ese Nick ya está registrado. Probá con otro.");
         }
-      })
-      .catch(e => { document.getElementById('last-update').innerHTML = 'Actualizado: <strong>Error al leer stats.json</strong>'; });
+      } catch (err) {
+        alert("No se pudo conectar con el servidor de registro. Verificá tu conexión o intentá de nuevo.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔑 GENERAR MI KEY DE JUEGO";
+      }
+    }
+
+    function copiarMiKey() {
+      const k = document.getElementById("resKey").textContent;
+      if (k && k !== "AR-XXXX") {
+        navigator.clipboard.writeText(k);
+        alert("Key copiada al portapapeles: " + k);
+      }
+    }
   </script>
 </body>
 </html>
