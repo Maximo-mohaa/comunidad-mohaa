@@ -1,6 +1,6 @@
 :root {
   --bg-base: #0b0e11;
-  --bg-card: rgba(18, 23, 29, 0.88);
+  --bg-card: rgba(18, 23, 29, 0.78);
   --bg-card-solid: #12171d;
   --bg-sub: rgba(25, 32, 40, 0.75);
   --border: rgba(255, 255, 255, 0.08);
@@ -18,8 +18,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
 
 body {
-  background: linear-gradient(to bottom, rgba(11, 14, 17, 0.72), rgba(11, 14, 17, 0.96) 520px, #0b0e11),
-              url('banner.jpg') top center / cover no-repeat fixed;
+  background: linear-gradient(to bottom, rgba(11, 14, 17, 0.35), rgba(11, 14, 17, 0.72) 650px, rgba(11, 14, 17, 0.85)),
+              url('banner.jpg') center center / cover no-repeat fixed;
   color: var(--text);
   min-height: 100vh;
 }
